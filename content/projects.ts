@@ -307,12 +307,43 @@ export const projects: Project[] = [
   },
 ];
 
-export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+/* ------------------------------------------------------------------
+   Case-study publishing. A project gets its /work/[slug] page
+   automatically once these three are real content (not TODO):
+     · problem
+     · process: every process image has a src
+     · outcome
+   Until then its home card links straight to the live site (links[0])
+   in a new tab, or isn't a link at all if there's no public URL.
+   ------------------------------------------------------------------ */
+export const hasCaseStudy = (p: Project) =>
+  !isTodo(p.problem) && p.process.length > 0 && p.process.every((s) => s.src !== null) && !isTodo(p.outcome);
 
+export type CardTarget =
+  | { kind: "case-study"; href: string }
+  | { kind: "external"; href: string; label: string }
+  | { kind: "none" };
+
+export function cardTarget(p: Project): CardTarget {
+  if (hasCaseStudy(p)) return { kind: "case-study", href: `/work/${p.slug}` };
+  const link = p.links[0];
+  return link ? { kind: "external", href: link.href, label: link.label } : { kind: "none" };
+}
+
+/**
+ * Projects with a page at /work/[slug]. Drafts are included only while TODOs
+ * are shown (npm run dev, or NEXT_PUBLIC_SHOW_TODOS=true) so you can fill them in.
+ * Production builds generate pages for published case studies only.
+ */
+export const caseStudyProjects = projects.filter((p) => hasCaseStudy(p) || SHOW_TODOS);
+
+export const getProject = (slug: string) => caseStudyProjects.find((p) => p.slug === slug);
+
+/** Prev/next among projects that have a case-study page. */
 export function getAdjacent(slug: string) {
-  const i = projects.findIndex((p) => p.slug === slug);
+  const i = caseStudyProjects.findIndex((p) => p.slug === slug);
   return {
-    prev: i > 0 ? projects[i - 1] : null,
-    next: i < projects.length - 1 ? projects[i + 1] : null,
+    prev: i > 0 ? caseStudyProjects[i - 1] : null,
+    next: i >= 0 && i < caseStudyProjects.length - 1 ? caseStudyProjects[i + 1] : null,
   };
 }

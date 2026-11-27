@@ -7,6 +7,24 @@ Everything below is a `todo(...)` placeholder (or a `src: null` image) in
 - **In production builds** every field or section that is still a TODO is hidden.
   To preview them in a production build, set `NEXT_PUBLIC_SHOW_TODOS=true`.
 
+## When a case study goes live
+
+A project gets its `/work/<slug>` page **automatically** once three things are
+real content: **problem**, **all process images**, and **outcome** (see
+`hasCaseStudy` in `content/projects.ts`). Until then:
+
+- the home card links straight to the project's first live link, in a new tab
+  with an external-link icon;
+- a project with no public link (Credisuarez) shows a non-clickable card;
+- production builds don't generate the page, and it's left out of the sitemap
+  and the previous/next links.
+
+In `npm run dev` every draft case study is still reachable at `/work/<slug>`,
+so you can fill it in and see the TODOs.
+
+Status today: **no case study is complete yet**, so every card links to its live
+site.
+
 To fill one in, replace the `todo("…")` call with a string. For images, drop the
 file in `public/work/<slug>/`, import it at the top of `content/projects.ts` and
 set it as `src`. Next.js generates the blur placeholder automatically.
@@ -68,6 +86,3 @@ set it as `src`. Next.js generates the blur placeholder automatically.
 - [ ] Decision 3 text: character and environment design choices
 - [ ] Decision 3 image: character / environment sheets
 - [ ] Outcome: status of the in-development project
-- [ ] Review the screenshots: the live game shows a "KickStart" logo on its start
-      screen, and it is visible in `public/work/dental-rush/cover.webp` and
-      `mobile.webp`.

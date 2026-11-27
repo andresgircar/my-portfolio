@@ -9,11 +9,11 @@ import { Shot } from "@/components/shot";
 import { TextValue } from "@/components/todo";
 import { cn } from "@/lib/utils";
 import {
+  caseStudyProjects,
   getAdjacent,
   getProject,
   isVisible,
   isVisibleShot,
-  projects,
   type Shot as ShotType,
 } from "@/content/projects";
 
@@ -21,8 +21,9 @@ type Params = { slug: string };
 
 export const dynamicParams = false;
 
+// Only published case studies get a page (see hasCaseStudy in content/projects.ts).
 export function generateStaticParams(): Params[] {
-  return projects.map((p) => ({ slug: p.slug }));
+  return caseStudyProjects.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
