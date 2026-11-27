@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   Design tokens — the only place raw colour values live.
+   Contrast (WCAG 2.x) checked against --background of each mode:
+   light  foreground 19.5:1 · muted-foreground 7.3:1 · accent 5.8:1
+   dark   foreground 19.5:1 · muted-foreground 7.9:1 · accent 7.5:1
+   ------------------------------------------------------------------ */
+:root {
+  --background: #fafaf9;
+  --foreground: #0c0a09;
+  --surface: #ffffff;
+  --muted: #f0efed;
+  --muted-foreground: #57534e;
+  --border: #e2e0dd;
+  --accent: #be185d; /* text, links, solid buttons */
+  --accent-foreground: #ffffff;
+  --accent-decorative: #ec4899; /* rules, dots, underlines — never text */
+  --ring: #be185d;
+  --overlay: rgb(12 10 9 / 0.5);
+}
+
+.dark {
+  --background: #0c0a09;
+  --foreground: #fafaf9;
+  --surface: #161412;
+  --muted: #1c1917;
+  --muted-foreground: #a8a29e;
+  --border: #2e2a27;
+  --accent: #f472b6;
+  --accent-foreground: #0c0a09;
+  --accent-decorative: #ec4899;
+  --ring: #f472b6;
+  --overlay: rgb(0 0 0 / 0.65);
+}
+
+@theme inline {
+  /* colour */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-decorative: var(--accent-decorative);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+
+  /* type families (set by next/font in app/layout.tsx) */
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  /* type scale: 14 / 16 / 20 / 28 / 40 / 56 */
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.55;
+  --text-h3: 1.75rem;
+  --text-h3--line-height: 1.25;
+  --text-h2: 2.5rem;
+  --text-h2--line-height: 1.1;
+  --text-display: 3.5rem;
+  --text-display--line-height: 1.02;
+
+  /* layout */
+  --container-content: 75rem; /* 1200px */
+  --spacing-gutter: 1rem; /* 16px mobile side gutter */
+  --spacing-section: 6rem; /* 96px between sections (desktop) */
+  --spacing-section-sm: 4rem; /* 64px (mobile) */
+
+  /* radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  /* motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-hover: 200ms;
+  --duration-reveal: 400ms;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem; /* sticky header offset for anchor links */
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-body text-foreground antialiased;
+    font-feature-settings: "ss01";
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight text-balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    @apply bg-accent text-accent-foreground;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+@layer utilities {
+  .container-content {
+    @apply mx-auto w-full max-w-content px-gutter sm:px-6 lg:px-8;
+  }
+  .section-y {
+    @apply py-section-sm md:py-section;
+  }
+  .eyebrow {
+    @apply font-sans text-caption font-medium tracking-[0.08em] text-muted-foreground uppercase;
+  }
+}
+
+/* Scroll reveal: hidden only when JS is running (html.js), so no-JS and
+   crawlers always see content. Reduced motion renders the final state. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity var(--duration-reveal) var(--ease-out-soft),
+    transform var(--duration-reveal) var(--ease-out-soft);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal][data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
