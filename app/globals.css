@@ -66,6 +66,9 @@
   --text-h3--line-height: 1.25;
   --text-h2: 2.5rem;
   --text-h2--line-height: 1.1;
+  /* mobile H1: scales with the viewport so the headline sits on two even lines */
+  --text-h1-mobile: min(2.25rem, 9.4vw);
+  --text-h1-mobile--line-height: 1.08;
   --text-display: 3.5rem;
   --text-display--line-height: 1.02;
 
