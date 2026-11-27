@@ -8,7 +8,14 @@ import { Reveal } from "@/components/reveal";
 import { Shot } from "@/components/shot";
 import { TextValue } from "@/components/todo";
 import { cn } from "@/lib/utils";
-import { getAdjacent, getProject, projects, type Shot as ShotType } from "@/content/projects";
+import {
+  getAdjacent,
+  getProject,
+  isVisible,
+  isVisibleShot,
+  projects,
+  type Shot as ShotType,
+} from "@/content/projects";
 
 type Params = { slug: string };
 
@@ -24,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!project) return {};
   return {
     title: `${project.title} case study`,
-    description: `${project.category}. ${project.summary}`,
+    description: project.summary,
     alternates: { canonical: `/work/${project.slug}` },
     openGraph: { title: `${project.title} · ${project.category}`, description: project.summary, url: `/work/${project.slug}` },
   };
@@ -75,11 +82,17 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
   if (!project) notFound();
   const { prev, next } = getAdjacent(slug);
 
+  // Everything below drops out in production while it's still a TODO.
   const meta = [
     { label: "Role", value: project.role },
     { label: "Timeline", value: project.timeline },
     { label: "Tools", value: project.tools },
-  ];
+  ].filter((m) => isVisible(m.value));
+  const processShots = project.process.filter(isVisibleShot);
+  const galleryShots = project.gallery?.shots.filter(isVisibleShot) ?? [];
+  const decisions = project.decisions.filter((d) => isVisible(d.title) && isVisible(d.body));
+  const showOutcome = isVisible(project.outcome);
+  const showNext = isVisible(project.next);
 
   return (
     <article>
@@ -112,103 +125,119 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
               ))}
             </ul>
 
-            <dl className="mt-10 grid gap-6 border-t pt-6 sm:grid-cols-2 lg:grid-cols-4">
-              {meta.map((m) => (
-                <div key={m.label}>
-                  <dt className="text-caption text-muted-foreground">{m.label}</dt>
-                  <dd className="mt-1 font-medium">
-                    <TextValue value={m.value} />
-                  </dd>
-                </div>
-              ))}
-              <div>
-                <dt className="text-caption text-muted-foreground">Live</dt>
-                <dd className="mt-1 font-medium">
-                  {project.links.length ? (
-                    <ul>
-                      {project.links.map((l) => (
-                        <li key={l.href}>
-                          <a
-                            href={l.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-11 items-center gap-1 text-accent underline-offset-4 hover:underline"
-                          >
-                            {l.label}
-                            <ArrowUpRight aria-hidden="true" className="size-4" />
-                            <span className="sr-only"> (opens in a new tab)</span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <span className="text-muted-foreground">{project.status ?? "—"}</span>
-                  )}
-                </dd>
-              </div>
-            </dl>
+            {(meta.length > 0 || project.links.length > 0) && (
+              <dl className="mt-10 grid gap-6 border-t pt-6 sm:grid-cols-2 lg:grid-cols-4">
+                {meta.map((m) => (
+                  <div key={m.label}>
+                    <dt className="text-caption text-muted-foreground">{m.label}</dt>
+                    <dd className="mt-1 font-medium">
+                      <TextValue value={m.value} />
+                    </dd>
+                  </div>
+                ))}
+                {project.links.length > 0 && (
+                  <div className={cn(meta.length === 0 && "sm:col-span-2")}>
+                    <dt className="text-caption text-muted-foreground">Live</dt>
+                    <dd className="mt-1 font-medium">
+                      <ul>
+                        {project.links.map((l) => (
+                          <li key={l.href}>
+                            <a
+                              href={l.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-h-11 items-center gap-1 text-accent underline-offset-4 hover:underline"
+                            >
+                              {l.label}
+                              <ArrowUpRight aria-hidden="true" className="size-4" />
+                              <span className="sr-only"> (opens in a new tab)</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )}
           </div>
         </Grid>
       </header>
 
-      {/* Cover */}
-      <Grid className="container-content pb-14 md:pb-20">
-        <div className={contentClass}>
-          <Shot shot={project.cover} priority sizes="(min-width: 1200px) 870px, (min-width: 768px) 72vw, 100vw" />
-        </div>
-      </Grid>
+      {/* Cover (no typographic fallback here: the H1 already names the project) */}
+      {isVisibleShot(project.cover) && (
+        <Grid className="container-content pb-14 md:pb-20">
+          <figure className={contentClass}>
+            <Shot shot={project.cover} priority sizes="(min-width: 1200px) 870px, (min-width: 768px) 72vw, 100vw" />
+            {project.coverCaption && (
+              <figcaption className="mt-3 text-caption text-muted-foreground">{project.coverCaption}</figcaption>
+            )}
+          </figure>
+        </Grid>
+      )}
 
-      <Block label="The problem">
-        <Reveal>
-          <p className="max-w-2xl text-lead">
-            <TextValue value={project.problem} />
-          </p>
-        </Reveal>
-      </Block>
+      {isVisible(project.problem) && (
+        <Block label="The problem">
+          <Reveal>
+            <p className="max-w-2xl text-lead">
+              <TextValue value={project.problem} />
+            </p>
+          </Reveal>
+        </Block>
+      )}
 
-      <Block label="My process">
-        <Reveal>
-          <p className="max-w-2xl text-muted-foreground">Wireframes → Figma design → iterations.</p>
-        </Reveal>
-        <ol className="mt-8 grid gap-6 sm:grid-cols-3">
-          {project.process.map((shot, i) => (
-            <Reveal as="li" key={shot.alt} delay={i * 80}>
-              <figure>
-                <Shot shot={shot} sizes="(min-width: 1200px) 280px, (min-width: 640px) 30vw, 100vw" aspect="aspect-[4/3]" />
-                <figcaption className="mt-3 text-caption">
-                  <span className="text-muted-foreground">{String(i + 1).padStart(2, "0")} · </span>
-                  {shot.caption}
-                </figcaption>
-              </figure>
-            </Reveal>
-          ))}
-        </ol>
-        {project.gallery && (
-          <div className="mt-14">
-            <h3 className="mb-6 text-lead font-semibold">{project.gallery.title}</h3>
-            <Gallery shots={project.gallery.shots} />
-          </div>
-        )}
-      </Block>
+      {processShots.length > 0 && (
+        <Block label="My process">
+          <Reveal>
+            <p className="max-w-2xl text-muted-foreground">Wireframes → Figma design → iterations.</p>
+          </Reveal>
+          <ol className="mt-8 grid gap-6 sm:grid-cols-3">
+            {processShots.map((shot, i) => (
+              <Reveal as="li" key={shot.alt} delay={i * 80}>
+                <figure>
+                  <Shot shot={shot} sizes="(min-width: 1200px) 280px, (min-width: 640px) 30vw, 100vw" aspect="aspect-[4/3]" />
+                  <figcaption className="mt-3 text-caption">
+                    <span className="text-muted-foreground">{String(i + 1).padStart(2, "0")} · </span>
+                    {shot.caption}
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </ol>
+        </Block>
+      )}
 
-      <Block label="Key design decisions">
-        <ol className="space-y-14">
-          {project.decisions.map((d, i) => (
-            <Reveal as="li" key={d.title} className="grid gap-6 lg:grid-cols-2 lg:gap-10">
-              <div>
-                <p className="font-heading text-h3 font-semibold text-accent">{String(i + 1).padStart(2, "0")}</p>
-                <h3 className="mt-2 text-h3 font-semibold">{d.title}</h3>
-                <p className="mt-3 text-muted-foreground">
-                  <TextValue value={d.body} />
-                </p>
-              </div>
-              <Shot shot={d.image} sizes="(min-width: 1024px) 420px, 100vw" aspect="aspect-[4/3]" />
-            </Reveal>
-          ))}
-        </ol>
-      </Block>
+      {project.gallery && galleryShots.length > 0 && (
+        <Block label={project.gallery.title}>
+          <Gallery shots={galleryShots} />
+        </Block>
+      )}
 
-      {project.designSystem && (
+      {decisions.length > 0 && (
+        <Block label="Key design decisions">
+          <ol className="space-y-14">
+            {decisions.map((d, i) => {
+              const showImage = isVisibleShot(d.image);
+              return (
+                <Reveal as="li" key={i} className={cn("grid gap-6", showImage && "lg:grid-cols-2 lg:gap-10")}>
+                  <div>
+                    <p className="font-heading text-h3 font-semibold text-accent">{String(i + 1).padStart(2, "0")}</p>
+                    <h3 className="mt-2 text-h3 font-semibold">
+                      <TextValue value={d.title} />
+                    </h3>
+                    <p className="mt-3 max-w-2xl text-muted-foreground">
+                      <TextValue value={d.body} />
+                    </p>
+                  </div>
+                  {showImage && <Shot shot={d.image} sizes="(min-width: 1024px) 420px, 100vw" aspect="aspect-[4/3]" />}
+                </Reveal>
+              );
+            })}
+          </ol>
+        </Block>
+      )}
+
+      {isVisible(project.designSystem) && (
         <Block label="Design system">
           <Reveal>
             <p className="max-w-2xl text-lead">
@@ -218,22 +247,28 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
         </Block>
       )}
 
-      <Block label="Outcome">
-        <Reveal className="grid gap-10 sm:grid-cols-2">
-          <div>
-            <h3 className="text-lead font-semibold">What shipped</h3>
-            <p className="mt-3 text-muted-foreground">
-              <TextValue value={project.outcome} />
-            </p>
-          </div>
-          <div>
-            <h3 className="text-lead font-semibold">What I’d improve next</h3>
-            <p className="mt-3 text-muted-foreground">
-              <TextValue value={project.next} />
-            </p>
-          </div>
-        </Reveal>
-      </Block>
+      {(showOutcome || showNext) && (
+        <Block label="Outcome">
+          <Reveal className="grid gap-10 sm:grid-cols-2">
+            {showOutcome && (
+              <div>
+                <h3 className="text-lead font-semibold">What shipped</h3>
+                <p className="mt-3 text-muted-foreground">
+                  <TextValue value={project.outcome} />
+                </p>
+              </div>
+            )}
+            {showNext && (
+              <div>
+                <h3 className="text-lead font-semibold">What I’d improve next</h3>
+                <p className="mt-3 text-muted-foreground">
+                  <TextValue value={project.next} />
+                </p>
+              </div>
+            )}
+          </Reveal>
+        </Block>
+      )}
 
       {/* Prev / next */}
       <nav aria-label="More projects" className="border-t">
@@ -271,4 +306,3 @@ function AdjacentLink({ direction, href, title }: { direction: "prev" | "next"; 
     </Link>
   );
 }
-

@@ -6,13 +6,12 @@
 /* ------------------------------------------------------------------
    Design tokens — the only place raw colour values live.
    Contrast (WCAG 2.x) checked against --background of each mode:
-   light  foreground 19.5:1 · muted-foreground 7.3:1 · accent 5.8:1
-   dark   foreground 19.5:1 · muted-foreground 7.9:1 · accent 7.5:1
+   light  foreground 18.9:1 · muted-foreground 7.3:1 · accent 5.8:1 · white on accent 6.0:1
+   dark   foreground 18.9:1 · muted-foreground 7.8:1 · accent 7.5:1 · near-black on accent 7.5:1
    ------------------------------------------------------------------ */
 :root {
   --background: #fafaf9;
   --foreground: #0c0a09;
-  --surface: #ffffff;
   --muted: #f0efed;
   --muted-foreground: #57534e;
   --border: #e2e0dd;
@@ -26,7 +25,6 @@
 .dark {
   --background: #0c0a09;
   --foreground: #fafaf9;
-  --surface: #161412;
   --muted: #1c1917;
   --muted-foreground: #a8a29e;
   --border: #2e2a27;
@@ -41,7 +39,6 @@
   /* colour */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-surface: var(--surface);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);

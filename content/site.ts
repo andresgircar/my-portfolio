@@ -4,7 +4,12 @@ export const site = {
   title: "Andrés Giraldo · UI/UX & Product Designer",
   description:
     "UI/UX and product designer who ships: conversion-focused websites and AI-native products for US clients, from wireframes and Figma to production code.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://my-portfolio-xi-bice.vercel.app",
+  /** Canonical origin: explicit env var → Vercel production domain → current live URL. */
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "https://my-portfolio-xi-bice.vercel.app"),
   email: "andresgircar@gmail.com",
   resume: "/resume.pdf",
   links: {

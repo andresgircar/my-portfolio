@@ -7,7 +7,7 @@ import { navItems, site } from "@/content/site";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
+    <header className="sticky top-0 z-40 border-b bg-background">
       <div className="container-content flex h-16 items-center justify-between gap-6">
         <Link
           href="/"

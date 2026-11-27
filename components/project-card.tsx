@@ -16,7 +16,7 @@ export function ProjectCard({ project, featured, priority }: ProjectCardProps) {
     <article
       className={cn(
         "group relative flex h-full flex-col rounded-lg",
-        "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring",
+        "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-solid has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring",
       )}
     >
       <Shot
@@ -25,7 +25,9 @@ export function ProjectCard({ project, featured, priority }: ProjectCardProps) {
         sizes={featured ? "(min-width: 1200px) 870px, (min-width: 768px) 72vw, 100vw" : "(min-width: 1200px) 420px, (min-width: 640px) 45vw, 100vw"}
         aspect={featured ? "aspect-[16/9]" : "aspect-[16/10]"}
         imageClassName="transition-transform duration-(--duration-hover) ease-out-soft group-hover:scale-[1.02]"
+        fallback={project.title}
       />
+      {project.coverCaption && <p className="mt-2 text-caption text-muted-foreground">{project.coverCaption}</p>}
 
       <div className="mt-5 flex flex-1 flex-col">
         <div className="flex items-start justify-between gap-4">

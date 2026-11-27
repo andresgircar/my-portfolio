@@ -5,11 +5,11 @@ import diruaMobile from "@/public/work/dirua/mobile.webp";
 import atlCover from "@/public/work/atlanta-trichology/cover.webp";
 import atlEvalDesktop from "@/public/work/atlanta-trichology/eval-desktop.webp";
 import atlEvalMobile from "@/public/work/atlanta-trichology/eval-mobile.webp";
-import chao from "@/public/work/kickstart-dental/chao.webp";
-import jace from "@/public/work/kickstart-dental/jace.webp";
-import smileBright from "@/public/work/kickstart-dental/smilebright.webp";
-import desertSmiles from "@/public/work/kickstart-dental/desertsmiles.webp";
-import dentalBright from "@/public/work/kickstart-dental/dentalbright.webp";
+import chao from "@/public/work/dental-clinic-websites/chao.webp";
+import jace from "@/public/work/dental-clinic-websites/jace.webp";
+import smileBright from "@/public/work/dental-clinic-websites/smilebright.webp";
+import desertSmiles from "@/public/work/dental-clinic-websites/desertsmiles.webp";
+import dentalBright from "@/public/work/dental-clinic-websites/dentalbright.webp";
 import rushCover from "@/public/work/dental-rush/cover.webp";
 import rushMobile from "@/public/work/dental-rush/mobile.webp";
 
@@ -24,6 +24,18 @@ export const isTodo = (v: unknown): v is Todo => typeof v === "object" && v !== 
 
 export type Text = string | Todo;
 
+/**
+ * TODO placeholders render in development only. Production builds hide every
+ * field/section that is still a TODO. Set NEXT_PUBLIC_SHOW_TODOS=true to show
+ * them in a production build (e.g. a private preview).
+ */
+export const SHOW_TODOS =
+  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_SHOW_TODOS === "true";
+
+/** true when the value exists and is either real content or a TODO we're allowed to show */
+export const isVisible = (v: Text | null | undefined): v is Text => v != null && (SHOW_TODOS || !isTodo(v));
+export const isVisibleShot = (s: Shot) => SHOW_TODOS || s.src !== null;
+
 export type Shot = {
   /** null → placeholder box with `alt` used as the TODO label */
   src: StaticImageData | null;
@@ -33,7 +45,7 @@ export type Shot = {
   device?: "desktop" | "mobile";
 };
 
-export type Decision = { title: string; body: Text; image: Shot };
+export type Decision = { title: Text; body: Text; image: Shot };
 
 export type Project = {
   slug: string;
@@ -46,6 +58,8 @@ export type Project = {
   tags: string[];
   status?: "Private" | "In development";
   cover: Shot;
+  /** Shown under the cover on the card and the case study. */
+  coverCaption?: string;
   links: { label: string; href: string }[];
   role: Text;
   timeline: Text;
@@ -76,7 +90,8 @@ export const projects: Project[] = [
     summary:
       "Users log expenses by chat, voice note or receipt photo; the AI drafts the entry and the user approves it in one tap.",
     tags: ["Product design", "AI UX", "Mobile"],
-    cover: { src: diruaCover, alt: "Dirua landing page: headline, sign-up buttons and a phone mockup of the app dashboard" },
+    cover: { src: diruaCover, alt: "Dirua landing page in Spanish: headline, sign-up buttons and a phone mockup of the app dashboard" },
+    coverCaption: "Built for the Colombian market; the product UI is in Spanish.",
     links: [{ label: "web.dirua.app", href: "https://web.dirua.app/" }],
     role: todo("add your role on Dirua"),
     timeline: todo("add timeline"),
@@ -89,7 +104,7 @@ export const projects: Project[] = [
     gallery: {
       title: "Live product",
       shots: [
-        { src: diruaMobile, alt: "Dirua landing page on a phone, with the headline and sign-up buttons", device: "mobile", caption: "Mobile landing page" },
+        { src: diruaMobile, alt: "Dirua landing page in Spanish on a phone, with the headline and sign-up buttons", device: "mobile", caption: "Mobile landing page" },
       ],
     },
     decisions: [
@@ -160,12 +175,12 @@ export const projects: Project[] = [
     next: todo("add what you'd improve next"),
   },
   {
-    slug: "kickstart-dental",
-    title: "Kickstart Dental",
-    category: "Dental clinic websites & landing pages",
-    cardLine: "Full clinic sites and service landing pages, built from one reusable landing-page template.",
+    slug: "dental-clinic-websites",
+    title: "Dental clinic websites & landing pages",
+    category: "Web design for US dental practices",
+    cardLine: "Full sites and service landing pages for US dental practices, built from one reusable landing-page template.",
     summary:
-      "Full websites for dental clinics and focused landing pages for implants and emergency care, built from a reusable landing-page template so every clinic page shares proven sections.",
+      "Full websites and focused landing pages (dental implants, emergency care) for US dental practices, built from a reusable landing-page template so every clinic page shares proven sections.",
     tags: ["Web design", "Landing pages", "Design system"],
     cover: { src: chao, alt: "Chao Dental Studio homepage: headline, dentist portrait, new-patient offer and key stats" },
     links: [
@@ -179,7 +194,7 @@ export const projects: Project[] = [
     timeline: todo("add timeline"),
     tools: todo("add tools used"),
     problem: todo("add the problem (2–3 sentences)"),
-    process: processTodos("Kickstart Dental"),
+    process: processTodos("dental clinic"),
     gallery: {
       title: "Sites and landing pages",
       shots: [
@@ -201,7 +216,7 @@ export const projects: Project[] = [
         image: { src: null, alt: "TODO: add a landing-page wireframe" },
       },
       {
-        title: "TODO: third decision",
+        title: todo("third decision title"),
         body: todo("add a third key design decision"),
         image: { src: null, alt: "TODO: add image for the third decision" },
       },
